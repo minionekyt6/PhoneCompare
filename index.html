@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhoneCompare</title>
+<meta name="claude:search" content="PhoneCompare to porównywarka smartfonów znanych marek: Apple, Samsung, Google, Xiaomi, OnePlus, Oppo, vivo, Honor, Motorola, Nothing, Sony, Huawei i Asus. Filtruje się tu katalog po marce, cenie, typie i pamięci, a do czterech modeli porównuje obok siebie w tabeli podzespołów: procesor, RAM, ekran, bateria, ładowanie, aparat, waga. Każdy model ma kolorową ilustrację z tyłu obudowy z obiektywami. Biało-czarny, minimalistyczny układ z żółtym wyróżnieniem, podobny do serwisów typu GSMArena czy porównywarek cen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111,#f2f2ef);--mut:light-dark(#5c5c58,#a8a8a2);--pl:light-dark(#d8d8d4,#2a2a28);--pl2:light-dark(#efefec,#222220);--ln:light-dark(#c4c4bf,#3a3a37);--y:#ffe600;--yi:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--ln)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}
+.logo i{width:14px;height:22px;border:2.5px solid currentColor;border-radius:4px;display:inline-block}
+.top nav{display:flex;gap:18px;margin-left:auto}
+.top nav a{color:var(--mut);text-decoration:none;font-size:15px}
+.top nav a:hover{color:var(--ink)}
+@media(max-width:600px){.top nav a.h{display:none}}
+</style>
+<header class="top"><div class="wrap">
+<a class="logo" href="#katalog"><i></i>PhoneCompare</a>
+<nav><a class="h" href="#katalog">Katalog</a><a href="#porownanie">Porównanie</a><a class="h" href="#metodologia">Jak liczymy</a></nav>
+</div></header>
+
+<style>
+.hero{padding:40px 0 24px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.hero h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.02em}
+.hero p{margin:14px 0 0;color:var(--mut);max-width:58ch}
+.kpi{display:flex;gap:28px;flex-wrap:wrap;justify-content:flex-end}
+.kpi b{display:block;font-size:34px;font-weight:600;line-height:1}
+.kpi span{font-size:14px;color:var(--mut)}
+@media(max-width:800px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.kpi{justify-content:flex-start}}
+</style>
+<section class="hero"><div class="wrap">
+<div><h1>Porównaj telefony obok siebie: cena, procesor, ekran, bateria, aparat.</h1>
+<p>Katalog aktualnych modeli 13 znanych marek, premiery z lat 2024–2026. Zaznacz do czterech telefonów, a tabela na dole pokaże, który wygrywa w każdej kategorii.</p></div>
+<div class="kpi"><div><b id="kN"></b><span>modeli</span></div><div><b id="kB"></b><span>marek</span></div><div><b id="kMin"></b><span>najtańszy</span></div></div>
+</div></section>
+
+<style>
+.cat{background:var(--pl2);border-block:1px solid var(--ln);padding:24px 0 40px}
+.cat .wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px}
+.f{display:flex;flex-direction:column;gap:20px;position:sticky;top:76px;align-self:start}
+.f label,.f .lb{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
+.f input[type=search],.f select{width:100%;height:44px;padding:0 12px;font-size:16px;border:1px solid var(--ln);background:var(--bg);border-radius:6px}
+.f input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.seg button{min-height:36px;padding:4px 11px;border:1px solid var(--ln);background:var(--bg);border-radius:18px;font-size:14px;cursor:pointer}
+.chips button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.reset{background:none;border:0;padding:0;text-decoration:underline;color:var(--mut);cursor:pointer;font-size:14px;text-align:left;min-height:32px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar h2{font-size:28px;margin-right:auto}
+.bar .cnt{color:var(--mut);font-size:15px}
+.bar select{height:44px;padding:0 10px;border:1px solid var(--ln);background:var(--bg);border-radius:6px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ph{height:196px;display:flex;align-items:center;justify-content:center;background:var(--pl);border-radius:6px}
+.pv{display:block;max-width:100%;height:auto}
+thead .pv{margin-bottom:8px}
+.br{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.card h3{font-size:19px;font-weight:600}
+.pr{font-size:22px;font-weight:600}
+.pr small{font-size:13px;font-weight:400;color:var(--mut)}
+.sp{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px;margin:0}
+.sp dt{color:var(--mut)}.sp dd{margin:0;text-align:right;font-weight:500}
+.add{margin-top:auto;min-height:44px;border:1.5px solid var(--ink);background:transparent;border-radius:6px;font-weight:600;cursor:pointer}
+.card.on .add{background:var(--y);color:var(--yi);border-color:var(--yi)}
+.add:disabled{opacity:.4;cursor:not-allowed}
+.empty{padding:40px;text-align:center;color:var(--mut);grid-column:1/-1}
+@media(max-width:860px){.cat .wrap{grid-template-columns:minmax(0,1fr)}.f{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
+</style>
+<section class="cat" id="katalog"><div class="wrap">
+<aside class="f" aria-label="Filtry">
+<div><label for="q">Szukaj</label><input id="q" type="search" placeholder="np. Pixel, Fold, Snapdragon"></div>
+<div><span class="lb">Marka</span><div class="chips" id="brands"></div></div>
+<div><span class="lb">Typ</span><div class="seg" id="types"></div></div>
+<div><label for="max">Cena do: <span id="maxv"></span></label><input id="max" type="range" min="1000" max="10000" step="250" value="10000"></div>
+<div><label for="ram">Minimum RAM</label><select id="ram"><option value="0">Dowolnie</option><option value="8">8 GB</option><option value="12">12 GB</option><option value="16">16 GB</option></select></div>
+<div><label for="cur">Waluta</label><select id="cur"><option value="PLN">PLN</option><option value="EUR">EUR</option><option value="USD">USD</option></select></div>
+<button class="reset" id="reset" type="button">Wyczyść filtry</button>
+</aside>
+<div>
+<div class="bar"><h2>Katalog</h2><span class="cnt" id="cnt"></span>
+<select id="sort" aria-label="Sortuj"><option value="new">Najnowsze</option><option value="pa">Cena rosnąco</option><option value="pd">Cena malejąco</option><option value="perf">Wydajność</option><option value="bat">Bateria</option><option value="scr">Ekran</option><option value="cam">Aparat (MP)</option><option value="val">Wydajność za złotówkę</option></select>
+</div>
+<div class="grid" id="grid"></div>
+</div>
+</div></section>
+
+<style>
+.cmp{padding:48px 0 56px}
+.cmp h2{font-size:clamp(28px,4vw,40px);margin-bottom:8px}
+.cmp>.wrap>p{color:var(--mut);margin:0 0 22px;max-width:70ch}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:640px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+thead th{vertical-align:bottom;border-bottom:2px solid var(--ink)}
+thead th h3{font-size:18px;font-weight:600}
+thead th small{color:var(--mut);font-size:13px;display:block}
+tbody th{font-weight:500;color:var(--mut);width:170px;font-size:14px}
+td.best{background:var(--y);color:var(--yi);font-weight:600}
+.mb{height:6px;background:var(--pl);border-radius:3px;margin-top:6px;overflow:hidden}
+.mb i{display:block;height:100%;background:currentColor}
+.x{border:0;background:none;color:var(--mut);cursor:pointer;font-size:14px;text-decoration:underline;padding:4px 0;min-height:32px}
+.none{border:1.5px dashed var(--ln);border-radius:10px;padding:36px;text-align:center;color:var(--mut)}
+.verdict{margin-top:22px;font-size:18px;max-width:70ch}
+</style>
+<section class="cmp" id="porownanie"><div class="wrap">
+<h2>Porównanie</h2>
+<p>Żółte pole oznacza najlepszą wartość w danym wierszu. Paski pokazują wynik względem najlepszego telefonu w zestawieniu.</p>
+<div id="cmp"></div>
+</div></section>
+
+<style>
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--ink);color:var(--bg);transform:translateY(110%);transition:transform .2s}
+.tray.show{transform:none}
+.tray .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.tray ul{display:flex;gap:8px;list-style:none;margin:0;padding:0;flex-wrap:wrap;flex:1}
+.tray li{border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);border-radius:16px;padding:3px 10px;font-size:14px}
+.tray a{background:var(--y);color:var(--yi);font-weight:600;text-decoration:none;padding:10px 16px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center}
+</style>
+<div class="tray" id="tray" aria-live="polite"><div class="wrap"><ul id="trayl"></ul><a href="#porownanie">Porównaj</a></div></div>
+
+<style>
+.meth{background:var(--pl);padding:40px 0 90px}
+.meth .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+.meth h2{font-size:24px;margin-bottom:10px}
+.meth p{margin:0 0 10px;color:var(--mut);font-size:15px}
+</style>
+<section class="meth" id="metodologia"><div class="wrap">
+<div><h2>Skąd ceny</h2><p>Cena to startowa cena producenta za wersję podstawową, w walucie rynku, na którym telefon miał premierę (USA, UE lub Chiny). Przeliczamy ją po stałym, orientacyjnym kursie: 1 USD = 3,65 zł, 1 EUR = 4,22 zł, 1 CNY = 0,51 zł. W polskich sklepach ceny bywają inne, zwłaszcza dla starszych modeli i telefonów z Chin.</p></div>
+<div><h2>Skąd wydajność</h2><p>Wskaźnik wydajności (0–100) to nasza orientacyjna ocena klasy procesora, a nie wynik konkretnego benchmarku. Służy do szybkiego porównania i sortowania.</p></div>
+<div><h2>Braki danych</h2><p>„b.d.” oznacza, że producent nie podał parametru (np. Apple nie publikuje pojemności baterii) albo nie był on jeszcze potwierdzony. Dane według stanu na grudzień 2026.</p><p>Grafiki telefonów to realistyczne ilustracje poglądowe (kolor obudowy, liczba obiektywów, typ konstrukcji), a nie zdjęcia ani wierne odwzorowania wzornictwa producentów.</p></div>
+</div></section>
+
+<script>
+{
+const R={PLN:1,USD:3.65,EUR:4.22,CNY:0.51};
+// id, marka, model, premiera, cena, waluta, procesor, wydajność, RAM, pamięć, ekran, Hz, bateria, ładowanie W, aparat MP, waga g, typ
+const D=[
+['ip-duo','Apple','iPhone Duo','2026-10',1999,'USD','A20 Pro',96,12,256,7.6,120,null,null,48,null,'fold'],
+['ip18pm','Apple','iPhone 18 Pro Max','2026-09',1299,'USD','A20 Pro',96,12,256,6.9,120,null,null,48,null,'bar'],
+['ip18p','Apple','iPhone 18 Pro','2026-09',1199,'USD','A20 Pro',96,12,256,6.3,120,null,null,48,null,'bar'],
+['ip17pm','Apple','iPhone 17 Pro Max','2025-09',1199,'USD','A19 Pro',90,12,256,6.9,120,4832,40,48,231,'bar'],
+['ip17p','Apple','iPhone 17 Pro','2025-09',1099,'USD','A19 Pro',90,12,256,6.3,120,3988,40,48,204,'bar'],
+['ipair','Apple','iPhone Air','2025-09',999,'USD','A19 Pro',88,12,256,6.5,120,3149,20,48,165,'bar'],
+['ip17','Apple','iPhone 17','2025-09',799,'USD','A19',85,8,256,6.3,120,3692,40,48,177,'bar'],
+['ip17e','Apple','iPhone 17e','2026-02',599,'USD','A19',83,8,256,6.1,60,null,20,48,null,'bar'],
+['zf8u','Samsung','Galaxy Z Fold8 Ultra','2026-07',2099,'USD','Snapdragon 8 Elite Gen 5',92,12,256,8.0,120,null,null,200,null,'fold'],
+['zf8','Samsung','Galaxy Z Fold8','2026-07',1899,'USD','Snapdragon 8 Elite Gen 5',92,12,256,7.6,120,null,null,50,201,'fold'],
+['zfl8','Samsung','Galaxy Z Flip8','2026-07',1199,'USD','Exynos 2600',86,12,256,6.9,120,4300,25,50,180,'flip'],
+['s26u','Samsung','Galaxy S26 Ultra','2026-02',1299,'USD','Snapdragon 8 Elite Gen 5',92,12,256,6.9,120,5000,60,200,214,'bar'],
+['s26p','Samsung','Galaxy S26+','2026-02',1099,'USD','Snapdragon 8 Elite Gen 5 / Exynos 2600',88,12,256,6.7,120,4900,45,50,190,'bar'],
+['s26','Samsung','Galaxy S26','2026-02',899,'USD','Snapdragon 8 Elite Gen 5 / Exynos 2600',88,12,256,6.3,120,4300,25,50,164,'bar'],
+['a57','Samsung','Galaxy A57','2026-03',549,'EUR','Exynos 1680',55,8,256,6.7,120,5000,45,50,null,'bar'],
+['a37','Samsung','Galaxy A37','2026-03',449,'EUR','Exynos 1580',48,8,128,6.7,120,5000,45,50,null,'bar'],
+['px11f','Google','Pixel 11 Pro Fold','2026-08',1899,'USD','Tensor G6',84,16,256,8.0,120,null,null,48,null,'fold'],
+['px11xl','Google','Pixel 11 Pro XL','2026-08',1299,'USD','Tensor G6',84,12,256,6.8,120,5115,45,50,null,'bar'],
+['px11p','Google','Pixel 11 Pro','2026-08',1099,'USD','Tensor G6',84,12,256,6.3,120,null,30,50,null,'bar'],
+['px11','Google','Pixel 11','2026-08',899,'USD','Tensor G6',84,12,256,6.3,120,null,30,48,null,'bar'],
+['px10a','Google','Pixel 10a','2026-03',499,'USD','Tensor G4',62,8,128,6.3,120,5100,30,48,183,'bar'],
+['x18pm','Xiaomi','Xiaomi 18 Pro Max','2026-09',6999,'CNY','Snapdragon 8 Elite Extreme Gen 6',100,12,256,6.9,120,8500,100,200,235,'bar'],
+['x18p','Xiaomi','Xiaomi 18 Pro','2026-09',5999,'CNY','Snapdragon 8 Elite Gen 6',97,12,256,6.3,120,7000,100,200,null,'bar'],
+['x17u','Xiaomi','Xiaomi 17 Ultra','2026-02',1499,'EUR','Snapdragon 8 Elite Gen 5',92,16,512,6.9,120,6000,90,50,null,'bar'],
+['rn15pp','Xiaomi','Redmi Note 15 Pro+','2026-01',449,'EUR','Snapdragon 7s Gen 4',52,8,256,6.83,120,6500,100,200,null,'bar'],
+['op16','OnePlus','OnePlus 16','2026-10',5999,'CNY','Snapdragon 8 Elite Extreme Gen 6',100,12,256,6.78,185,9000,100,200,217,'bar'],
+['op15','OnePlus','OnePlus 15','2025-11',899,'USD','Snapdragon 8 Elite Gen 5',92,12,256,6.78,165,7300,80,50,211,'bar'],
+['op15r','OnePlus','OnePlus 15R','2025-12',699,'USD','Snapdragon 8 Gen 5',85,12,256,6.83,165,7400,80,50,null,'bar'],
+['fx9p','Oppo','Find X9 Pro','2025-10',1299,'EUR','Dimensity 9500',93,16,512,6.78,120,7500,80,50,224,'bar'],
+['x300p','vivo','X300 Pro','2025-10',1399,'EUR','Dimensity 9500',93,16,512,6.78,120,5440,90,50,226,'bar'],
+['m8p','Honor','Magic8 Pro','2025-10',1299,'EUR','Snapdragon 8 Elite Gen 5',92,12,512,6.71,120,6270,100,50,219,'bar'],
+['razr60u','Motorola','razr 60 ultra','2025-04',1299,'USD','Snapdragon 8 Elite',88,16,512,7.0,165,4700,68,50,199,'flip'],
+['edge70','Motorola','edge 70','2025-11',799,'EUR','Snapdragon 7 Gen 4',58,12,512,6.67,120,4800,68,50,159,'bar'],
+['g86','Motorola','moto g86','2025-06',329,'EUR','Dimensity 7300',40,8,256,6.67,120,5200,30,50,185,'bar'],
+['np3','Nothing','Phone (3)','2025-07',799,'USD','Snapdragon 8s Gen 4',78,12,256,6.67,120,5150,65,50,218,'bar'],
+['np3ap','Nothing','Phone (3a) Pro','2025-03',459,'USD','Snapdragon 7s Gen 3',45,8,256,6.77,120,5000,50,50,211,'bar'],
+['xp1vii','Sony','Xperia 1 VII','2025-06',1499,'EUR','Snapdragon 8 Elite',88,12,256,6.5,120,5000,30,48,197,'bar'],
+['p80u','Huawei','Pura 80 Ultra','2025-07',1999,'EUR','Kirin 9020',65,16,512,6.8,120,5170,100,50,234,'bar'],
+['rog9p','Asus','ROG Phone 9 Pro','2024-11',1199,'USD','Snapdragon 8 Elite',88,16,512,6.78,185,5800,65,50,227,'bar'],
+['zf12u','Asus','Zenfone 12 Ultra','2025-02',1099,'EUR','Snapdragon 8 Elite',88,12,256,6.78,144,5500,65,50,220,'bar']
+].map(r=>({id:r[0],b:r[1],m:r[2],d:r[3],p:r[4],c:r[5],chip:r[6],perf:r[7],ram:r[8],st:r[9],scr:r[10],hz:r[11],bat:r[12],ch:r[13],cam:r[14],w:r[15],t:r[16],pln:r[4]*R[r[5]]}));
+
+const BR=[...new Set(D.map(x=>x.b))];
+const TY=[['all','Wszystkie'],['bar','Klasyczne'],['fold','Składane'],['flip','Z klapką']];
+const MON=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const def={q:'',brands:[],type:'all',max:10000,ram:0,sort:'new',cur:'PLN',sel:[]};
+let S={...def};
+
+const money=pln=>{const v=pln/R[S.cur];return new Intl.NumberFormat('pl-PL',{style:'currency',currency:S.cur,maximumFractionDigits:0}).format(Math.round(v/ (S.cur==='PLN'?10:1))*(S.cur==='PLN'?10:1))};
+const orig=x=>new Intl.NumberFormat('pl-PL',{style:'currency',currency:x.c,maximumFractionDigits:0}).format(x.p);
+const date=d=>{const[y,m]=d.split('-');return MON[m-1]+' '+y};
+const nd=(v,u)=>v==null?'b.d.':v+(u||'');
+const tlabel={bar:'klasyczny',fold:'składany',flip:'z klapką'};
+
+// liczba obiektywów z tyłu, kolor obudowy (ilustracja poglądowa)
+const LOOK={'ip-duo':[2,'#e9e4da'],ip18pm:[3,'#6b2a33'],ip18p:[3,'#c9d3d8'],ip17pm:[3,'#c46a2b'],ip17p:[3,'#2e4a6b'],ipair:[1,'#a9c4dc'],ip17:[2,'#b7a6cf'],ip17e:[1,'#f1f0ec'],
+zf8u:[3,'#3a3b3f'],zf8:[2,'#9aa7b8'],zfl8:[2,'#2f4f7a'],s26u:[4,'#4a4d55'],s26p:[3,'#c8c2b5'],s26:[3,'#8fa9c9'],a57:[3,'#cfd6dc'],a37:[3,'#a7b8a2'],
+px11f:[3,'#d9d3c7'],px11xl:[3,'#7d8a6a'],px11p:[3,'#c27a52'],px11:[2,'#9fb4c4'],px10a:[2,'#b9a3c9'],
+x18pm:[3,'#1f2230'],x18p:[3,'#f2f2f0'],x17u:[4,'#2d4a3a'],rn15pp:[3,'#8c5a9e'],op16:[3,'#2f3b2f'],op15:[3,'#8a7a64'],op15r:[2,'#5a6a7a'],
+fx9p:[3,'#b9b6b0'],x300p:[3,'#3a4f6b'],m8p:[3,'#7f9a86'],razr60u:[2,'#6b4a3a'],edge70:[2,'#5d6b4f'],g86:[2,'#b0473a'],np3:[3,'#e8e8e6'],np3ap:[3,'#2b2b2b'],
+xp1vii:[3,'#2f3d4f'],p80u:[3,'#c9a76b'],rog9p:[3,'#1e1e20'],zf12u:[3,'#7a8a9a']};
+
+const sh=(hex,a)=>{const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.round(a>0?v+(255-v)*a:v*(1+a)));return `rgb(${c})`};
+function phone(x,k=1){
+  const[n,col]=LOOK[x.id]||[3,'#888888'];
+  const id='p'+x.id.replace(/\W/g,'')+(k<1?'s':''),u=s=>`url(#${id}${s})`;
+  const h=Math.round((112+(x.scr-6)*20)*k);
+  const defs=`<defs>
+<linearGradient id="${id}m" x1="0" x2="1"><stop offset="0" stop-color="${sh(col,-.45)}"/><stop offset=".08" stop-color="${sh(col,.55)}"/><stop offset=".5" stop-color="${sh(col,-.1)}"/><stop offset=".92" stop-color="${sh(col,.45)}"/><stop offset="1" stop-color="${sh(col,-.5)}"/></linearGradient>
+<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${sh(col,.22)}"/><stop offset=".55" stop-color="${col}"/><stop offset="1" stop-color="${sh(col,-.28)}"/></linearGradient>
+<linearGradient id="${id}w" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="${sh(col,-.2)}"/><stop offset=".45" stop-color="${sh(col,-.62)}"/><stop offset="1" stop-color="#06070b"/></linearGradient>
+<radialGradient id="${id}b" cx=".75" cy=".3" r=".6"><stop offset="0" stop-color="${sh(col,.25)}" stop-opacity=".7"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>
+<linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#7a7a7a"/><stop offset="1" stop-color="#d8d8d8"/></linearGradient>
+<radialGradient id="${id}l" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#3b4a72"/><stop offset=".45" stop-color="#131a2c"/><stop offset="1" stop-color="#020306"/></radialGradient>
+<linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".35" stop-color="#fff" stop-opacity=".06"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="${id}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${3*k}"/></filter>
+<filter id="${id}d" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="${1.5*k}" stdDeviation="${1.5*k}" flood-opacity=".45"/></filter>
+</defs>`;
+  const lens=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${u('r')}" filter="${u('d')}"/><circle cx="${cx}" cy="${cy}" r="${r*.84}" fill="#07080b"/><circle cx="${cx}" cy="${cy}" r="${r*.68}" fill="${u('l')}"/><circle cx="${cx}" cy="${cy}" r="${r*.3}" fill="#010102"/><circle cx="${cx}" cy="${cy}" r="${r*.5}" fill="none" stroke="#5a4c8a" stroke-opacity=".5" stroke-width="${r*.06}"/><ellipse cx="${cx-r*.28}" cy="${cy-r*.3}" rx="${r*.2}" ry="${r*.12}" transform="rotate(-35 ${cx-r*.28} ${cy-r*.3})" fill="#fff" opacity=".75"/><circle cx="${cx+r*.25}" cy="${cy+r*.28}" r="${r*.06}" fill="#fff" opacity=".4"/>`;
+  const screen=(x0,y0,w0,h0,rx)=>`<rect x="${x0}" y="${y0}" width="${w0}" height="${h0}" rx="${rx}" fill="${u('w')}"/><rect x="${x0}" y="${y0}" width="${w0}" height="${h0}" rx="${rx}" fill="${u('b')}"/>`;
+  const shadow=(cx,cy,rx)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${4*k}" fill="#000" opacity=".35" filter="${u('f')}"/>`;
+  const gloss=(x0,y0,w0,h0,rx)=>`<rect x="${x0}" y="${y0}" width="${w0}" height="${h0}" rx="${rx}" fill="${u('s')}"/>`;
+
+  if(x.t==='fold'){
+    const w=h*.47,W=w*2,H=h+10*k,b=w*.05;
+    return `<svg class="pv" width="${W+4}" height="${H}" viewBox="-2 0 ${W+4} ${H}" aria-hidden="true">${defs}${shadow(W/2,h+2*k,W*.45)}
+<rect x="0" y="0" width="${W}" height="${h}" rx="${w*.12}" fill="${u('m')}"/>
+<rect x="${b*.5}" y="${b*.5}" width="${W-b}" height="${h-b}" rx="${w*.1}" fill="#050506"/>
+${screen(b,b,W-2*b,h-2*b,w*.075)}
+<rect x="${W/2-w*.06}" y="${b}" width="${w*.12}" height="${h-2*b}" fill="#000" opacity=".18"/>
+<line x1="${W/2}" y1="${b}" x2="${W/2}" y2="${h-b}" stroke="#fff" stroke-opacity=".15"/>
+<circle cx="${W*.75}" cy="${b+w*.09}" r="${w*.035}" fill="#020203" stroke="#222" stroke-width=".6"/>
+${gloss(b,b,W-2*b,h-2*b,w*.075)}</svg>`;
+  }
+
+  if(x.t==='flip'){
+    const w=h*.45,H=h+10*k,e=w*.03;
+    return `<svg class="pv" width="${w+6}" height="${H}" viewBox="-3 0 ${w+6} ${H}" aria-hidden="true">${defs}${shadow(w/2,h+2*k,w*.45)}
+<rect x="${w}" y="${h*.2}" width="${2*k}" height="${h*.08}" rx="1" fill="${sh(col,-.3)}"/>
+<rect x="0" y="0" width="${w}" height="${h}" rx="${w*.16}" fill="${u('m')}"/>
+<rect x="${e}" y="${e}" width="${w-2*e}" height="${h-2*e}" rx="${w*.14}" fill="${u('g')}"/>
+<rect x="${w*.06}" y="${w*.06}" width="${w*.88}" height="${h*.45}" rx="${w*.12}" fill="#040405"/>
+${screen(w*.08,w*.08,w*.84,h*.45-w*.04,w*.1)}
+${lens(w*.25,w*.26,w*.11)}${lens(w*.25,w*.55,w*.11)}
+<rect x="0" y="${h/2-2*k}" width="${w}" height="${4*k}" fill="${u('m')}"/>
+<line x1="0" y1="${h/2}" x2="${w}" y2="${h/2}" stroke="#000" stroke-opacity=".35"/>
+${gloss(e,e,w-2*e,h-2*e,w*.14)}</svg>`;
+  }
+
+  const w=h*.48,off=w*.62,W=w+off,H=h+12*k,e=w*.03,fy=h*.05,fh=h*.95;
+  const s=w*(n===1?.32:.46),ix=off+w*.08,iy=w*.08,r=s*(n===1?.36:.2);
+  const P=n===1?[[.5,.5]]:n===2?[[.29,.29],[.29,.71]]:n===3?[[.29,.29],[.29,.71],[.71,.5]]:[[.29,.29],[.71,.29],[.29,.71],[.71,.71]];
+  return `<svg class="pv" width="${W+6}" height="${H}" viewBox="-2 0 ${W+6} ${H}" aria-hidden="true">${defs}${shadow(W/2,h+3*k,W*.47)}
+<rect x="0" y="${fy}" width="${w*.95}" height="${fh}" rx="${w*.16}" fill="${u('m')}"/>
+<rect x="${w*.035}" y="${fy+w*.035}" width="${w*.88}" height="${fh-w*.07}" rx="${w*.13}" fill="#030304"/>
+${screen(w*.05,fy+w*.05,w*.85,fh-w*.1,w*.115)}
+<circle cx="${w*.475}" cy="${fy+w*.11}" r="${w*.032}" fill="#010102" stroke="#1d1d22" stroke-width=".6"/>
+${gloss(w*.05,fy+w*.05,w*.85,fh-w*.1,w*.115)}
+<rect x="${W-1}" y="${h*.22}" width="${2.2*k}" height="${h*.1}" rx="1" fill="${sh(col,-.35)}"/>
+<rect x="${W-1}" y="${h*.36}" width="${2.2*k}" height="${h*.16}" rx="1" fill="${sh(col,-.35)}"/>
+<rect x="${off}" y="0" width="${w}" height="${h}" rx="${w*.17}" fill="${u('m')}" filter="${u('d')}"/>
+<rect x="${off+e}" y="${e}" width="${w-2*e}" height="${h-2*e}" rx="${w*.15}" fill="${u('g')}"/>
+<rect x="${ix}" y="${iy}" width="${s}" height="${s}" rx="${s*.27}" fill="${sh(col,-.2)}" stroke="${sh(col,.45)}" stroke-width="${.8*k}" filter="${u('d')}"/>
+<rect x="${ix+1}" y="${iy+1}" width="${s-2}" height="${s*.45}" rx="${s*.25}" fill="#fff" opacity=".1"/>
+${P.map(([a,b])=>lens(ix+a*s,iy+b*s,r)).join('')}
+${n>1?`<circle cx="${ix+s+w*.08}" cy="${iy+s*.25}" r="${w*.035}" fill="#fff6c8" stroke="${sh(col,-.4)}" stroke-width=".6"/><circle cx="${ix+s+w*.08}" cy="${iy+s*.55}" r="${w*.018}" fill="#111"/>`:''}
+${gloss(off+e,e,w-2*e,h-2*e,w*.15)}
+<path d="M${off+w*.55} ${e} L${off+w*.75} ${e} L${off+w*.15} ${h-e} L${off+e} ${h-e} L${off+e} ${h*.8} Z" fill="#fff" opacity=".07"/></svg>`;
+}
+const pic=x=>`<div class="ph">${phone(x)}</div>`;
+
+function list(){
+  const q=S.q.trim().toLowerCase();
+  let L=D.filter(x=>(!S.brands.length||S.brands.includes(x.b))&&(S.type==='all'||x.t===S.type)&&x.pln<=S.max&&x.ram>=S.ram&&(!q||(x.b+' '+x.m+' '+x.chip).toLowerCase().includes(q)));
+  const k={new:(a,b)=>b.d.localeCompare(a.d)||b.pln-a.pln,pa:(a,b)=>a.pln-b.pln,pd:(a,b)=>b.pln-a.pln,perf:(a,b)=>b.perf-a.perf,bat:(a,b)=>(b.bat||0)-(a.bat||0),scr:(a,b)=>b.scr-a.scr,cam:(a,b)=>b.cam-a.cam,val:(a,b)=>b.perf/b.pln-a.perf/a.pln};
+  return L.sort(k[S.sort]);
+}
+
+function drawFilters(){
+  $('brands').innerHTML=BR.map(b=>`<button type="button" data-b="${esc(b)}" aria-pressed="${S.brands.includes(b)}">${esc(b)}</button>`).join('');
+  $('types').innerHTML=TY.map(([v,l])=>`<button type="button" data-t="${v}" aria-pressed="${S.type===v}">${l}</button>`).join('');
+  $('q').value=S.q;$('max').value=S.max;$('ram').value=S.ram;$('sort').value=S.sort;$('cur').value=S.cur;
+  $('maxv').textContent=S.max>=10000?'bez limitu':money(S.max);
+}
+
+function drawGrid(){
+  const L=list();
+  $('cnt').textContent=L.length+' z '+D.length;
+  const full=S.sel.length>=4;
+  $('grid').innerHTML=L.length?L.map(x=>{const on=S.sel.includes(x.id);return `<article class="card${on?' on':''}">
+${pic(x)}
+<div class="br"><span>${esc(x.b)}</span><span>${date(x.d)}</span></div>
+<h3>${esc(x.m)}</h3>
+<div class="pr">${money(x.pln)} <small>${x.c==='PLN'?'':'('+orig(x)+')'}</small></div>
+<dl class="sp"><dt>Procesor</dt><dd>${esc(x.chip.replace('Snapdragon','SD'))}</dd><dt>RAM / pamięć</dt><dd>${x.ram} / ${x.st>=1024?x.st/1024+' TB':x.st+' GB'}</dd><dt>Ekran</dt><dd>${x.scr}″ ${x.hz} Hz</dd><dt>Bateria</dt><dd>${nd(x.bat,' mAh')}</dd><dt>Aparat</dt><dd>${x.cam} MP</dd></dl>
+<button class="add" type="button" data-id="${x.id}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${on?'✓ W porównaniu':full?'Maks. 4 telefony':'+ Porównaj'}</button>
+</article>`}).join(''):'<p class="empty">Żaden telefon nie spełnia filtrów. Spróbuj podnieść limit ceny albo wyczyść filtry.</p>';
+}
+
+const ROWS=[
+ ['Cena',x=>x.pln,'min',x=>money(x.pln)+'<br><small>'+orig(x)+'</small>'],
+ ['Premiera',x=>+x.d.replace('-',''),'max',x=>date(x.d)],
+ ['Typ',null,null,x=>tlabel[x.t]],
+ ['Procesor',null,null,x=>esc(x.chip)],
+ ['Wydajność (0–100)',x=>x.perf,'max',x=>x.perf],
+ ['RAM',x=>x.ram,'max',x=>x.ram+' GB'],
+ ['Pamięć bazowa',x=>x.st,'max',x=>x.st+' GB'],
+ ['Ekran',x=>x.scr,'max',x=>x.scr+'″'],
+ ['Odświeżanie',x=>x.hz,'max',x=>x.hz+' Hz'],
+ ['Bateria',x=>x.bat,'max',x=>nd(x.bat,' mAh')],
+ ['Ładowanie',x=>x.ch,'max',x=>nd(x.ch,' W')],
+ ['Aparat główny',x=>x.cam,'max',x=>x.cam+' MP'],
+ ['Waga',x=>x.w,'min',x=>nd(x.w,' g')],
+ ['Wydajność za 1000 zł',x=>x.perf/x.pln*1000,'max',x=>(x.perf/x.pln*1000).toFixed(1)]
+];
+
+function drawCmp(){
+  const P=S.sel.map(id=>D.find(x=>x.id===id)).filter(Boolean);
+  const tray=$('tray');tray.classList.toggle('show',P.length>0);
+  $('trayl').innerHTML=P.map(x=>`<li>${esc(x.m)}</li>`).join('')+(P.length<2?'<li>wybierz jeszcze jeden</li>':'');
+  if(!P.length){$('cmp').innerHTML='<div class="none">Nie wybrano jeszcze telefonów. Kliknij „+ Porównaj” przy dowolnym modelu w katalogu (do czterech).</div>';return}
+  const wins={};P.forEach(x=>wins[x.id]=0);
+  const body=ROWS.map(([lab,f,dir,show])=>{
+    let best=null,mx=0;
+    if(f&&P.length>1){const vals=P.map(f).filter(v=>v!=null);if(vals.length>1){best=dir==='min'?Math.min(...vals):Math.max(...vals);if(vals.every(v=>v===best))best=null}}
+    if(f)mx=Math.max(...P.map(f).filter(v=>v!=null),0);
+    return `<tr><th scope="row">${lab}</th>${P.map(x=>{const v=f?f(x):null;const b=best!=null&&v===best;if(b)wins[x.id]++;const pct=f&&v!=null&&mx?(dir==='min'?Math.round(Math.min(...P.map(f).filter(z=>z!=null))/v*100):Math.round(v/mx*100)):null;return `<td class="${b?'best':''}">${show(x)}${pct!=null&&P.length>1&&lab!=='Premiera'?`<div class="mb"><i style="width:${pct}%"></i></div>`:''}</td>`}).join('')}</tr>`}).join('');
+  const head=`<tr><th></th>${P.map(x=>`<th scope="col">${phone(x,.6)}<small>${esc(x.b)}</small><h3>${esc(x.m)}</h3><button class="x" type="button" data-rm="${x.id}">usuń</button></th>`).join('')}</tr>`;
+  let v='';
+  if(P.length>1){const top=[...P].sort((a,b)=>wins[b.id]-wins[a.id]);const cheap=[...P].sort((a,b)=>a.pln-b.pln)[0];
+    v=`<p class="verdict"><b>${esc(top[0].m)}</b> wygrywa w ${wins[top[0].id]} z ${ROWS.filter(r=>r[1]).length} kategorii. Najtańszy w zestawieniu jest <b>${esc(cheap.m)}</b>${cheap.id!==top[0].id?', różnica w cenie to '+money(Math.abs(top[0].pln-cheap.pln)):''}.</p>`}
+  $('cmp').innerHTML=`<div class="scroll"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>${v}`;
+}
+
+function all(){drawFilters();drawGrid();drawCmp()}
+function set(p){Object.assign(S,p);all()}
+
+$('brands').addEventListener('click',e=>{const b=e.target.closest('button')?.dataset.b;if(!b)return;set({brands:S.brands.includes(b)?S.brands.filter(x=>x!==b):[...S.brands,b]})});
+$('types').addEventListener('click',e=>{const t=e.target.closest('button')?.dataset.t;if(t)set({type:t})});
+$('q').addEventListener('input',e=>{S.q=e.target.value;drawGrid()});
+$('max').addEventListener('input',e=>{S.max=+e.target.value;$('maxv').textContent=S.max>=10000?'bez limitu':money(S.max);drawGrid()});
+$('ram').addEventListener('change',e=>set({ram:+e.target.value}));
+$('sort').addEventListener('change',e=>set({sort:e.target.value}));
+$('cur').addEventListener('change',e=>set({cur:e.target.value}));
+$('reset').addEventListener('click',()=>set({q:'',brands:[],type:'all',max:10000,ram:0}));
+$('grid').addEventListener('click',e=>{const id=e.target.closest('.add')?.dataset.id;if(!id)return;set({sel:S.sel.includes(id)?S.sel.filter(x=>x!==id):[...S.sel,id].slice(0,4)})});
+$('cmp').addEventListener('click',e=>{const id=e.target.closest('[data-rm]')?.dataset.rm;if(id)set({sel:S.sel.filter(x=>x!==id)})});
+
+$('kN').textContent=D.length;$('kB').textContent=BR.length;
+const minP=Math.min(...D.map(x=>x.pln));$('kMin').textContent=Math.round(minP/10)*10+' zł';
+
+function start(d){S={...def,...(d&&typeof d==='object'?d:{})};if(!d||!d.sel)S.sel=['s26u','ip18pm','px11xl'];all()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
